@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+
+      # Local script tests
+      - run: python app_min.py 255 16 | grep -q '^FF$'
+      - run: python app_min.py FF 16 2 | grep -q '^11111111$'
+      - run: python app_min.py -42 10 16 | grep -q '^-2A$'
+
+      # CLI tests (after install)
+      - run: pip install .
+      - run: nano-base 255 16 | grep -q '^FF$'
+      - run: nano-base FF 16 2 | grep -q '^11111111$'
+      - run: nano-base -2A 16 10 | grep -q '^-42$'
